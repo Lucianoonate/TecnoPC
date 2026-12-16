@@ -76,7 +76,11 @@ public class MainController {
         cmbFiltroTipo.setValue(TODOS);
         cmbFiltroTipo.valueProperty().addListener((obs, anterior, actual) -> filtrar());
         txtBuscar.textProperty().addListener((obs, anterior, actual) -> filtrar());
-
+        tablaComponentes.setOnKeyPressed(event -> {
+            if (event.getCode() == javafx.scene.input.KeyCode.DELETE && !btnEliminar.isDisabled()) {
+                eliminarSeleccionado();
+            }
+        });
         actualizarVistaPrevia(null);
     }
 
@@ -101,15 +105,23 @@ public class MainController {
 
         tablaComponentes.setItems(listaObservable);
 
-        tablaComponentes.setRowFactory(tabla -> new TableRow<>() {
-            @Override
-            protected void updateItem(ComponentePC componente, boolean vacio) {
-                super.updateItem(componente, vacio);
-                getStyleClass().removeIf(clase -> clase.startsWith("fila-"));
-                if (!vacio && componente != null) {
-                    getStyleClass().add(claseDeEstado(componente.getEstado()));
+        tablaComponentes.setRowFactory(tabla -> {
+            TableRow<ComponentePC> fila = new TableRow<>() {
+                @Override
+                protected void updateItem(ComponentePC componente, boolean vacio) {
+                    super.updateItem(componente, vacio);
+                    getStyleClass().removeIf(clase -> clase.startsWith("fila-"));
+                    if (!vacio && componente != null) {
+                        getStyleClass().add(claseDeEstado(componente.getEstado()));
+                    }
                 }
-            }
+            };
+            fila.setOnMouseClicked(event -> {
+                if (event.getClickCount() == 2 && !fila.isEmpty() && !fila.getItem().getEstado().esFinal()) {
+                    abrirModal(fila.getItem());
+                }
+            });
+            return fila;
         });
     }
 
@@ -131,6 +143,7 @@ public class MainController {
         if (repository == null) {
             return;
         }
+        ComponentePC seleccionadoPrevio = tablaComponentes.getSelectionModel().getSelectedItem();
         String texto = txtBuscar.getText().trim().toLowerCase();
         String tipo = cmbFiltroTipo.getValue();
         List<ComponentePC> filtrados = new ArrayList<>();
@@ -138,6 +151,8 @@ public class MainController {
         for (ComponentePC c : repository.obtenerTodos()) {
             boolean coincideTipo = TODOS.equals(tipo) || c.getTipo().equals(tipo);
             boolean coincideTexto = c.getId().toLowerCase().contains(texto)
+                    || c.getMarca().toLowerCase().contains(texto)
+                    || c.getModelo().toLowerCase().contains(texto)
                     || c.getCliente().getNombre().toLowerCase().contains(texto)
                     || c.getCliente().getCorreo().toLowerCase().contains(texto);
 
@@ -147,11 +162,18 @@ public class MainController {
         }
         listaObservable.setAll(filtrados);
 
+        if (seleccionadoPrevio != null) {
+            for (ComponentePC c : listaObservable) {
+                if (c.getId().equals(seleccionadoPrevio.getId())) {
+                    tablaComponentes.getSelectionModel().select(c);
+                    break;
+                }
+            }
+        }
         if (!listaObservable.isEmpty() && tablaComponentes.getSelectionModel().getSelectedItem() == null) {
             tablaComponentes.getSelectionModel().selectFirst();
         }
     }
-
     private void actualizarVistaPrevia(ComponentePC componente) {
         boolean bloqueado = componente == null || componente.getEstado().esFinal();
         btnEditar.setDisable(bloqueado);
@@ -169,6 +191,9 @@ public class MainController {
         String detalle = componente.getId() + " — " + componente.getMarca() + " " + componente.getModelo()
                 + "\nEstado: " + componente.getEstado().name()
                 + "\nPrecio final: " + formatearPrecio(componente.calcularPrecioFinal());
+        if (componente.getEstado() == EstadoComponente.DISPONIBLE) {
+            detalle += "\nPrecio oferta (10% dcto.): " + formatearPrecio(componente.calcularPrecioFinal(10));
+        }
         if (componente.getEstado().esFinal()) {
             detalle += "\n(Vendido: no se puede editar ni eliminar)";
         }
