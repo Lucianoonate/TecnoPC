@@ -1,0 +1,12 @@
+.idea/
+*.iml
+target/
+dist/
+installer/
+installer-input/
+installer-output/
+*.exe
+*.msi
+*.jar
+*.db
+revision_codigo.txt
