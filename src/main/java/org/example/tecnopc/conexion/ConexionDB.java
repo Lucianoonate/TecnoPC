@@ -163,4 +163,15 @@ public class ConexionDB {
             stmt.execute("ALTER TABLE componente_pc ADD COLUMN imagen BLOB");
         }
     }
+    public static void cerrar(Connection conexion) {
+        if (conexion != null) {
+            try {
+                if (!conexion.isClosed()) {
+                    conexion.close();
+                }
+            } catch (SQLException e) {
+                System.err.println("Error al cerrar la conexión: " + e.getMessage());
+            }
+        }
+    }
 }
