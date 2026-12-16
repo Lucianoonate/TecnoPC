@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="org.example.tecnopc.controller.MainController"
+            stylesheets="@styles.css"
+            prefWidth="1160" prefHeight="620">
+
+    <padding>
+        <Insets top="16" right="16" bottom="16" left="16"/>
+    </padding>
+
+    <top>
+        <VBox spacing="12">
+            <padding>
+                <Insets top="0" right="0" bottom="12" left="0"/>
+            </padding>
+
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <ImageView fitWidth="32" fitHeight="32" preserveRatio="true">
+                    <image>
+                        <Image url="@../images/logo.png"/>
+                    </image>
+                </ImageView>
+                <Label id="tituloPrincipal" text="TecnoPC — Gestión de componentes de PC" styleClass="titulo-principal"/>
+            </HBox>
+
+            <HBox alignment="CENTER_LEFT" spacing="10" styleClass="panel-formulario">
+                <Label text="Buscar:" styleClass="subtitulo-seccion"/>
+                <TextField fx:id="txtBuscar"
+                           promptText="Buscar en tiempo real por ID (ej. CPU-001) o Cliente..."
+                           prefWidth="360"/>
+                <Label text="Tipo:" styleClass="subtitulo-seccion"/>
+                <ComboBox fx:id="cmbFiltroTipo" prefWidth="180"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="btnNuevo" text="+ Nuevo Componente" onAction="#abrirFormularioNuevo" styleClass="boton-primario"/>
+                <Button fx:id="btnEditar" text="Editar" onAction="#abrirFormularioEditar"/>
+                <Button fx:id="btnEliminar" text="Eliminar" onAction="#eliminarSeleccionado" styleClass="boton-peligro"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <HBox spacing="16">
+            <VBox spacing="8" HBox.hgrow="ALWAYS">
+                <TableView fx:id="tablaComponentes" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colId" text="ID" prefWidth="95"/>
+                        <TableColumn fx:id="colTipo" text="Tipo" prefWidth="145"/>
+                        <TableColumn fx:id="colModelo" text="Marca y Modelo" prefWidth="195"/>
+                        <TableColumn fx:id="colCliente" text="Cliente Asociado" prefWidth="165"/>
+                        <TableColumn fx:id="colEstado" text="Estado" prefWidth="120"/>
+                        <TableColumn fx:id="colValorFinal" text="Valor Calculado" prefWidth="125"/>
+                    </columns>
+                </TableView>
+            </VBox>
+
+            <VBox spacing="12" prefWidth="260" minWidth="240" styleClass="panel-vista-previa">
+                <Label text="Vista previa del componente" styleClass="subtitulo-seccion"/>
+                <ImageView fx:id="imgVistaPrevia" fitWidth="200" fitHeight="200"
+                           preserveRatio="true" pickOnBounds="true"/>
+                <Separator/>
+                <Label fx:id="lblDetalleComponente" wrapText="true" styleClass="detalle-componente"
+                       text="Seleccione un componente de la tabla."/>
+                <Label fx:id="lblDetalleGarantia" wrapText="true" styleClass="subtitulo-seccion"/>
+            </VBox>
+        </HBox>
+    </center>
+
+    <bottom>
+        <VBox>
+            <padding>
+                <Insets top="12" right="0" bottom="0" left="0"/>
+            </padding>
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <VBox styleClass="tarjeta-indicador">
+                    <Label text="Componentes registrados" styleClass="indicador-titulo"/>
+                    <Label fx:id="lblCantidad" text="0" styleClass="indicador-valor"/>
+                </VBox>
+                <VBox styleClass="tarjeta-indicador">
+                    <Label text="Suma de valores calculados" styleClass="indicador-titulo"/>
+                    <Label fx:id="lblSumaValores" text="\$0" styleClass="indicador-valor"/>
+                </VBox>
+                <Label fx:id="lblMensaje" maxWidth="Infinity" minHeight="34" wrapText="true"
+                       styleClass="mensaje-estado" HBox.hgrow="ALWAYS"/>
+            </HBox>
+        </VBox>
+    </bottom>
+
+</BorderPane>
